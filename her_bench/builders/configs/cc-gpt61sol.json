@@ -1,0 +1,45 @@
+{
+ "schema_version": 1,
+ "agent_id": "cc-gpt61sol",
+ "kind": "claude_code_thirdparty",
+ "label": "Claude Code / GPT-6.1-sol (via LiteLLM, OpenAI API)",
+ "cli": {
+  "package": "@anthropic-ai/claude-code",
+  "version": "2.1.281",
+  "command": "claude",
+  "binary_env": "HERBENCH_CLAUDE_BINARY"
+ },
+ "model": "gpt-6.1-sol",
+ "cli_model": "gpt-6.1-sol",
+ "upstream_model": "gpt-6.1-sol",
+ "effort": "medium",
+ "effort_values": [
+  "low",
+  "medium",
+  "high",
+  "xhigh"
+ ],
+ "provider": "openai-via-litellm",
+ "upstream": "litellm-gateway",
+ "auth_header": "authorization_bearer",
+ "effort_policy": "enforce",
+ "api_key_env": "OPENAI_API_KEY",
+ "system_prompt": "claude_code_default",
+ "cli_env_extra": {
+  "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "272000"
+ },
+ "gateway": {
+  "kind": "litellm",
+  "cli": {
+   "package": "litellm[proxy]",
+   "version": "1.106.0",
+   "command": "litellm",
+   "binary_env": "HERBENCH_LITELLM_BINARY"
+  },
+  "provider": "openai",
+  "provider_model": "openai/gpt-6.1-sol",
+  "provider_base_url": "https://api.openai.com/v1",
+  "provider_key_env": "OPENAI_API_KEY"
+ },
+ "notes": "Routed to the OpenAI API through LiteLLM; this endpoint differs from the one used for the paper's runs, so results are not directly comparable."
+}

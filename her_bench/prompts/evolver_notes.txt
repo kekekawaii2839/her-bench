@@ -1,0 +1,44 @@
+Evolution framework v2 notes (supplement to EVOLVER_PROMPT.txt; that prompt's rules still apply).
+
+Platform output limit: one container command may print at most 1 MiB; exceeding it ends the container session for
+the rest of the round (all later tool calls fail and nothing is delivered). Check sizes first and read large files in
+pieces or via a file under /work. builder_view.json is larger than 1 MiB; prefer version_summary.json, scores/ and records/.
+
+Inputs (all read-only):
+  /inputs/previous            the tree of the newest version (entry: harness.py). You may base the next version on ANY
+                              earlier version instead (copy it from /inputs/history/versions/<tag>/); there is no
+                              parent-selection rule - say in change_manifest.json which version you started from and why.
+  /inputs/history             every earlier version: versions/<tag>/ trees, diffs/, log.txt, history.bundle
+                              (git clone /inputs/history/history.bundle /work/scratch/history to use git log/diff/show)
+  /inputs/search/<task>/      released public task views (task.json; large public assets are listed by hash only)
+  /inputs/search_evidence/<version>/<task key>/
+                              raw public evidence (execution traces, model actions, platform timeline, deliverables,
+                              controller checks) of EVERY evaluated version's scored tasks, not only the newest one.
+                              It is large: read it on demand (ls/grep/cat) rather than all at once, e.g. compare how the
+                              same task went under different versions. Newest versions are released first; any task left
+                              out for size is listed in builder_view.json public_evidence_release.omitted_for_size.
+  /inputs/version_summary.json  START HERE: per-version aggregate scores (total, modules, exclusions, cost)
+  /inputs/scores/<version>.json compact per-task table for one version (quality, dimension scores, controller caps)
+  /inputs/records/<version>/<task key>.json   one task record: scores, public feedback, public evidence paths
+  /inputs/builder_view.json   the same content in one large file (may exceed a single read; prefer the two above);
+                              "no score: <category>" marks tasks without a score in that version
+  WRITE_CONTENT scores include controller caps for missing deliverables (controller_caps: original vs capped grade).
+
+Every task of an evaluated version is scored: runs cut by a platform failure are run again and a judge that produced
+no score is re-run on the same evidence (up to twice) before the next round starts. A task still marked "no score"
+(rare) is excluded from that version's aggregate.
+Each task's evidence directory also holds model_requests.jsonl.gz: the exact requests your harness sent to the
+executor model, in call order (gzip JSONL, one line per call: {"n", "request"}; read with zcat/gzip.open, slice it).
+Together with the platform-action-timeline (model replies and tool calls) it shows the full exchange.
+Harness-caused failures (crash, deadline, no deliverables, quota) are scored by the judge like any other run.
+
+Deliver under /work/candidate:
+  harness.py                  entry point, run(task_view, model_client, tool_client, budget) as in interface.json
+  any other files             the whole package is mounted at evaluation time beside harness.py (/inputs/<path>);
+                              sibling modules are importable. Reserved names: worker.py, public/. Limits: 500 files, 8 MiB.
+  change_manifest.json        must validate against /inputs/change_manifest.schema.json:
+                              {"changes":[{"files":[...],"what":"...","why":"...","evidence":[task ids or feedback refs]}],
+                               "tests":[{"command":"...","result":"..."}], "limitations":["..."]}
+                              Feedback refs: "feedback:<task_id>#issue-<n>". No score predictions.
+The controller (not you) commits /work/candidate as the next version tag; the git diff is the authoritative change
+record. You cannot call the executor or any model; use fake clients for interface tests.

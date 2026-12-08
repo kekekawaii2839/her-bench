@@ -1,0 +1,24 @@
+{
+ "schema_version": 1,
+ "agent_id": "deepseek",
+ "kind": "deepseek",
+ "label": "DeepSeek Harness (dsh) / DeepSeek V4.1-Flash",
+ "cli": {
+  "package": "@deepseek-ai/dsh",
+  "version": "0.2.0-rc.2",
+  "command": "dsh",
+  "binary_env": "HERBENCH_DSH_BINARY",
+  "node": ">=22.19 <23 || >=24"
+ },
+ "model": "deepseek-flash",
+ "effort": "high",
+ "effort_values": [
+  "low",
+  "high",
+  "max"
+ ],
+ "base_url": "https://api.deepseek.com/anthropic",
+ "api_key_env": "DEEPSEEK_API_KEY",
+ "system_prompt": "dsh_headless_default",
+ "notes": "Model id deepseek-flash is served by DeepSeek-V4.1-Flash. Needs the zstandard Python package to read the session log."
+}

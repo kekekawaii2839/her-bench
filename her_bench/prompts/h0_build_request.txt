@@ -1,0 +1,14 @@
+Build H0, one reusable research harness. No scientific tasks/search examples are available.
+Only use the mcp__mrhbench__container_read/write/list/exec tools. There is no host filesystem,
+host shell, network, or other tool.
+Read /inputs/BUILDER_PROMPT.txt and /inputs/interface.json using container_read.
+Implement /work/harness.py, /work/build_manifest.json and stdlib fake-client interface tests.
+All coding and tests happen inside this CPU container through container_write/exec.
+interface.json is the authoritative actual ABI. The future harness runs from /work;
+its only allowed imports are standard library and no project-specific SDK module.
+Model responses and tool errors need robust handling. Tool return payloads should be
+kept faithful in model context; image_ids enable real visual inspection.
+Do not implement scientific fixture answers or benchmark judging. Do not create docs.
+Run your actual tests for five task types, failures, budgets, artifacts, state reset.
+Finish within 1350 seconds to leave room for controller collection. Final response
+states actual produced files, tests and limitations; no claimed scientific scores.

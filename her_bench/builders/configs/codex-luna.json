@@ -1,0 +1,17 @@
+{
+ "schema_version": 1,
+ "agent_id": "codex-luna",
+ "kind": "codex",
+ "label": "Codex CLI / GPT-6 Luna",
+ "cli": {
+  "package": "@openai/codex",
+  "version": "0.163.0-alpha.11.1",
+  "command": "codex",
+  "binary_env": "HERBENCH_CODEX_BINARY"
+ },
+ "model": "gpt-6-luna",
+ "effort": "medium",
+ "api_key_env": "OPENAI_API_KEY",
+ "child_key_env": "CODEX_API_KEY",
+ "system_prompt": "codex_default_base_instructions"
+}

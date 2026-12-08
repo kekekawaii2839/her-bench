@@ -1,0 +1,16 @@
+{
+ "schema_version": 1,
+ "agent_id": "claude-code-haiku55",
+ "kind": "claude_code",
+ "label": "Claude Code / Claude Haiku 5.5",
+ "cli": {
+  "package": "@anthropic-ai/claude-code",
+  "version": "2.1.281",
+  "command": "claude",
+  "binary_env": "HERBENCH_CLAUDE_BINARY"
+ },
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "api_key_env": "ANTHROPIC_API_KEY",
+ "system_prompt": "claude_code_default"
+}

@@ -1,0 +1,96 @@
+6. Verified platform facts
+
+These facts describe the running platform exactly. They were checked against the platform code and its recorded calls. Where the interface contract is silent or ambiguous, follow this section. Classify errors by BrokerError.category, never by exact message text.
+
+The harness runs as /inputs/harness.py with cwd /work. task_view is the parsed /inputs/public/task.json. Released assets are at /inputs/public/<asset path>.
+
+6.1 task_view
+- Keys: task_id, task_type, prompt, inputs (list of asset ids), asset_manifest (list of {asset_id, path, sha256}), tools (capability group names), output_contract (JSON Schema without $ref, with a "description" string), public_rubric, resources, release_mode. There is no "assets" key.
+- resources holds container, execution_budget (model_calls, tool_calls, wall_seconds), artifact_collection (max_entries, max_total_bytes), image_id, device, gpu_allowed, network, disk_semantics and budget_status.
+- Capability groups map to tools:
+  - artifact_read_write: artifact.write_text, artifact.read_text
+  - artifact_image_view: artifact.view_image
+  - cpu_python_execution: cpu.run
+  - literature.search, literature.read, literature.read_page: each literature tool is its own capability group with the same name (literature tasks list all three).
+  - asset.read is always available.
+
+6.2 model_client.complete(request, *, output_schema, image_ids=None)
+- Returns exactly {response, call_id, usage}.
+- call_id is an int, never a str.
+- usage is an object of ints with input_tokens, output_tokens and cached_input_tokens. cache_write_input_tokens and uncached_input_tokens are normally present but not guaranteed; treat them as optional.
+- response is already validated against output_schema. An answer that does not conform raises BrokerError category "provider_error" and is never returned.
+- output_schema must be a valid JSON Schema (draft 2020-12) without $ref, $dynamicRef or $recursiveRef; otherwise provider_error (counted). Property names outside ^[a-zA-Z0-9_.-]{1,64}$ are handled transparently.
+- The top level of output_schema must be an object schema: {"type": "object", "properties": {...}}. Do not put anyOf, oneOf, allOf, enum or const at the top level, and do not omit the top-level "type": "object"; the provider rejects every such request as provider_error (counted). To let the model choose between alternatives, nest them under a property, e.g. {"type": "object", "properties": {"action": {"anyOf": [...]}}, "required": ["action"]}.
+- Do not ask the model for hidden reasoning (no "reasoning"/"thinking" fields); such requests may be refused (provider_refusal).
+- image_ids must be ids returned by artifact.view_image in this task; an unknown id gives invalid_request (not counted).
+- The executor model cannot call tools; it can only answer with JSON. If it tries to call a tool, the call fails as provider_error with a message naming "tool_not_offered".
+- Each executor model reply is capped at 32000 output tokens (the cap is fixed). A longer reply fails as provider_error with a message naming "output_token_cap", and the call is counted. Ask for answers that fit, e.g. split large code or long text over several calls or files.
+- A provider rate limit surfaces as provider_error, and every later complete() in the same task also fails.
+
+6.3 budget.remaining()
+- Returns {model_calls: int, tool_calls: int, wall_seconds: float (0 once expired), cancelled: bool}.
+- Calling it is not counted.
+- Tool calls are counted before execution, so failed tool calls count.
+- Model calls are counted after the broker's argument checks; provider failures count.
+- The wall clock starts before the harness starts. At the deadline the platform stops answering and the task ends.
+
+6.4 Errors
+- Every failure raises BrokerError (a RuntimeError subclass); str(exc) is a public message and .category is the type.
+- complete() can raise invalid_request (argument check; not counted), budget_exhausted, provider_refusal or provider_error.
+- Tool calls raise only tool_error or budget_exhausted. Wrong argument names, an unknown tool, a missing file and an unsafe path are all tool_error.
+- A successful result larger than 512 KiB (compact JSON) is not delivered: BrokerError with category None (the call is counted).
+- A file over 500000 bytes read through asset.read or artifact.read_text gives a tool_error whose message names file_too_large and the file's container path. Read such files inside a cpu.run script instead.
+- Fatal and not raised to the harness:
+  - a request larger than 2,000,000 bytes;
+  - a request containing NaN or Infinity (use json-safe numbers).
+  Either ends the task.
+- Byte sizes of requests and of the submission are measured on what the platform writes with Python json.dumps default settings (non-ASCII characters escaped as \uXXXX, up to 6 bytes each, and separators ", " / ": "). Keep a wide margin below 2,000,000 bytes; an oversize submission ends the task as a harness failure.
+
+6.5 Tools (arguments are exact; any other key is a tool_error)
+- asset.read({asset_id}) -> {asset_id, sha256, text}. text is the whole file as UTF-8. Binary files fail; read them in a cpu.run script at /inputs/public/<path>.
+- artifact.write_text({path, text}) -> {path, sha256}.
+  - text must be ≤ 500000 UTF-8 bytes.
+  - Parent directories are created.
+  - path is echoed as given.
+- artifact.read_text({path}) -> {path, sha256, text}.
+- artifact.view_image({path}) -> {path, sha256, image_id, delivery}.
+  - PNG or JPEG only, ≤ 20 MiB.
+  - image_id is "image-" + sha256; pass it to complete(image_ids=[...]) to let the model see the pixels.
+- cpu.run({script, arguments?, timeout_seconds?}) runs `python -I /work/<script>` (a .py file under /work) with cwd /work.
+  - It returns {argv, returncode, stdout, stderr, stdout_bytes, stderr_bytes, timed_out, output_limited, wall_seconds, execution_receipt}; a non-zero returncode is a normal result.
+  - Always pass timeout_seconds. A per-call timeout is applied only if timeout_seconds + 15 is below the remaining wall time. Otherwise a script still running at the task deadline kills the task.
+  - If stdout or stderr exceeds 1 MiB, the task container is killed. Keep printed output small and write data to files.
+  - The whole result must also stay under 512 KiB.
+- literature.search({query, limit?}) -> list of {document_id, title, version, version_date, snippet}. limit is 1..50 (default 10); an empty list is normal.
+- literature.read({document_id}) -> {document_id, paper_id, title, version, version_date, published_date, source_url, text (abstract), text_kind, full_text_access}.
+- literature.read_page({document_id, page_number}) -> {document_id, version, source_url, source_sha256, page_number, page_count, page_text_hash, text, extraction_notice}.
+
+6.6 The container and /work
+- uid 10001, read-only root filesystem, no network, standard library only.
+- Environment: HOME=/work, TMPDIR=/tmp (not executable), MPLBACKEND=Agg.
+- /work is not empty when run() starts. The platform owns /work/.broker/ and /work/.process-<32 hex>/. Never write, list or submit anything under them, and skip both when you walk /work.
+- The harness's own printed output (print/logging) is capped at 1 MiB; exceeding it kills the harness, and nothing is submitted.
+
+6.7 Submission (the return value of run)
+- A json-serialisable dict without NaN or Infinity, at most 2,000,000 bytes, with exactly these keys:
+  - status: "completed", "partial" or "failed".
+  - content: a JSON object conforming to task_view.output_contract.
+  - artifacts: a list of {path, sha256}.
+  - omissions: a list of strings.
+- An exception escaping run() counts as a harness failure.
+- artifacts rules:
+  - path is relative to /work. Do not prefix "/work/": that is accepted at first but fails collection.
+  - No backslash, NUL, ":", empty segment, "." or "..", and nothing under .broker/ or .process-*.
+  - sha256 is 64 lowercase hex of the file's current bytes. Do not modify a file after hashing it.
+  - The file must exist as a regular file (no symlink or hard link).
+  - No duplicate paths (case-insensitive).
+  - At most resources.artifact_collection.max_entries rows; total size within max_total_bytes.
+- The platform also collects every other file under /work (except .broker/ and .process-*).
+  - Files and directories count toward max_entries, and file bytes toward max_total_bytes.
+  - Any symlink or hard link anywhere in /work makes the collection fail.
+  - Every name must be portable:
+    - no ":" or "\";
+    - no name ending in "." or a space;
+    - no Windows device names such as aux.py or con.txt;
+    - no two names that differ only in letter case.
+  - Keep scratch files few and small.

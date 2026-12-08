@@ -1,0 +1,38 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "mrhbench-evolution-v2-change-manifest-1",
+ "title": "Harness change manifest (evolution framework v2). The authoritative change record is the controller's git diff; this file is the builder's explanation. No score predictions.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["changes", "tests", "limitations"],
+ "properties": {
+  "changes": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["files", "what", "why", "evidence"],
+    "properties": {
+     "files": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1, "maxLength": 300}},
+     "what": {"type": "string", "minLength": 1, "maxLength": 4000},
+     "why": {"type": "string", "minLength": 1, "maxLength": 4000},
+     "evidence": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 200},
+                  "description": "task ids (task-<32 hex>), feedback refs (feedback:<task id>#issue-<n>) or public receipt ids (64 hex)"}
+    }
+   }
+  },
+  "tests": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["command", "result"],
+    "properties": {
+     "command": {"type": "string", "minLength": 1, "maxLength": 1000},
+     "result": {"type": "string", "minLength": 1, "maxLength": 4000}
+    }
+   }
+  },
+  "limitations": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 4000}}
+ }
+}

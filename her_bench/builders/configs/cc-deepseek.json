@@ -1,0 +1,27 @@
+{
+ "schema_version": 1,
+ "agent_id": "cc-deepseek",
+ "kind": "claude_code_thirdparty",
+ "label": "Claude Code / DeepSeek V4.1-Flash",
+ "cli": {
+  "package": "@anthropic-ai/claude-code",
+  "version": "2.1.281",
+  "command": "claude",
+  "binary_env": "HERBENCH_CLAUDE_BINARY"
+ },
+ "model": "deepseek-flash",
+ "cli_model": "deepseek-flash[1m]",
+ "upstream_model": "deepseek-flash",
+ "effort": "high",
+ "effort_values": [
+  "low",
+  "high",
+  "max"
+ ],
+ "provider": "deepseek",
+ "upstream": "https://api.deepseek.com/anthropic",
+ "auth_header": "authorization_bearer",
+ "effort_policy": "enforce",
+ "api_key_env": "DEEPSEEK_API_KEY",
+ "system_prompt": "claude_code_default"
+}

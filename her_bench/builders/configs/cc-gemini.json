@@ -1,0 +1,42 @@
+{
+ "schema_version": 1,
+ "agent_id": "cc-gemini",
+ "kind": "claude_code_thirdparty",
+ "label": "Claude Code / Gemini 3.8 Flash",
+ "cli": {
+  "package": "@anthropic-ai/claude-code",
+  "version": "2.1.281",
+  "command": "claude",
+  "binary_env": "HERBENCH_CLAUDE_BINARY"
+ },
+ "model": "gemini-3.8-flash",
+ "cli_model": "gemini-3.8-flash[1m]",
+ "upstream_model": "gemini-3.8-flash",
+ "effort": "medium",
+ "effort_values": [
+  "low",
+  "medium",
+  "high"
+ ],
+ "provider": "gemini-via-litellm",
+ "upstream": "litellm-gateway",
+ "auth_header": "authorization_bearer",
+ "effort_policy": "enforce",
+ "api_key_env": "GEMINI_API_KEY",
+ "system_prompt": "claude_code_default",
+ "gateway": {
+  "kind": "litellm",
+  "cli": {
+   "package": "litellm[proxy]",
+   "version": "1.106.0",
+   "command": "litellm",
+   "binary_env": "HERBENCH_LITELLM_BINARY"
+  },
+  "provider": "gemini",
+  "provider_model": "gemini/gemini-3.8-flash",
+  "provider_base_url": "https://generativelanguage.googleapis.com/v1beta",
+  "provider_key_env": "GEMINI_API_KEY",
+  "restore_thought_signatures": true,
+  "malformed_function_call_retries": 1
+ }
+}

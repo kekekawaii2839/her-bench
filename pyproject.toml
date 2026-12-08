@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "her-bench"
+version = "0.1.0"
+description = "Benchmark for agents that build and evolve a research agent harness"
+requires-python = ">=3.10"
+dependencies = [
+  "anthropic>=1.0",
+  "jsonschema>=4.17",
+  "pillow>=10",
+  "pypdf>=6",
+  "requests>=2.31",
+  "zstandard>=0.22",
+]
+
+[project.optional-dependencies]
+litellm = ["litellm[proxy]==1.106.0"]
+
+[tool.setuptools.packages.find]
+include = ["her_bench*"]
+
+[tool.setuptools.package-data]
+her_bench = ["prompts/*", "runtime/*", "configs/*.json", "builders/configs/*.json"]

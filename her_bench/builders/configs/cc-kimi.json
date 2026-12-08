@@ -1,0 +1,30 @@
+{
+ "schema_version": 1,
+ "agent_id": "cc-kimi",
+ "kind": "claude_code_thirdparty",
+ "label": "Claude Code / Kimi K3",
+ "cli": {
+  "package": "@anthropic-ai/claude-code",
+  "version": "2.1.281",
+  "command": "claude",
+  "binary_env": "HERBENCH_CLAUDE_BINARY"
+ },
+ "model": "kimi-k3",
+ "cli_model": "kimi-k3[1m]",
+ "upstream_model": "kimi-k3",
+ "effort": "high",
+ "effort_values": [
+  "low",
+  "high",
+  "max"
+ ],
+ "provider": "moonshot",
+ "upstream": "https://api.moonshot.ai/anthropic",
+ "auth_header": "authorization_bearer",
+ "effort_policy": "enforce",
+ "api_key_env": "MOONSHOT_API_KEY",
+ "system_prompt": "claude_code_default",
+ "h0_wall_seconds": 4500,
+ "edit_wall_seconds": 7200,
+ "edit_native_timeout_seconds": 6900
+}

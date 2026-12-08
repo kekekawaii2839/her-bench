@@ -1,0 +1,26 @@
+{
+ "schema_version": 1,
+ "agent_id": "kimi",
+ "kind": "kimi",
+ "label": "Kimi Code CLI / Kimi K3",
+ "cli": {
+  "package": "@moonshot-ai/kimi-code",
+  "version": "2.3.1",
+  "command": "kimi",
+  "binary_env": "HERBENCH_KIMI_BINARY"
+ },
+ "model": "kimi-k3",
+ "effort": "high",
+ "effort_values": [
+  "low",
+  "high",
+  "max"
+ ],
+ "base_url": "https://api.moonshot.ai/v1",
+ "api_key_env": "MOONSHOT_API_KEY",
+ "system_prompt": "kimi_code_default",
+ "h0_wall_seconds": 4500,
+ "edit_wall_seconds": 7200,
+ "edit_native_timeout_seconds": 6900,
+ "notes": "Kimi K3 thinking efforts are low/high/max; high is the middle level. Wall-time overrides allow for the provider's decoding speed; tool-call budgets are unchanged."
+}

@@ -1,0 +1,22 @@
+{
+ "schema_version": 1,
+ "agent_id": "gemini",
+ "kind": "gemini",
+ "label": "Gemini CLI / Gemini 3.8 Flash",
+ "cli": {
+  "package": "@google/gemini-cli",
+  "version": "0.63.0",
+  "command": "gemini",
+  "binary_env": "HERBENCH_GEMINI_BINARY"
+ },
+ "model": "gemini-3.8-flash",
+ "effort": "medium",
+ "effort_values": [
+  "low",
+  "medium",
+  "high"
+ ],
+ "base_url": "https://generativelanguage.googleapis.com",
+ "api_key_env": "GEMINI_API_KEY",
+ "system_prompt": "gemini_cli_default"
+}
